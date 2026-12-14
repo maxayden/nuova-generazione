@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#001c3f">
+<title>Nuova Generazione · Francorchamps Motors Brussels</title>
+<meta name="claude:search" content="Site d'inscription bilingue français / néerlandais pour la soirée Nuova Generazione du 7 janvier. Le visiteur choisit sa langue, indique sa présence, ses coordonnées, un accompagnant et ses restrictions alimentaires. Bleu nuit et bleu ardoise, visuel d'une voiture vue du ciel. Formulaire RSVP d'événement, invitation en ligne.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>
+  :root{
+    --ink:#f3f5f9;
+    --paper:#001c3f;
+    --paper-deep:#00152f;
+    --surface:#062650;
+    --field-bg:#0a2d59;
+    --line:#1d3f6b;
+    --accent:#b9c7db;        /* bleu ardoise de l'invitation */
+    --accent-ink:#001c3f;
+    --muted:#93a4bd;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{text-wrap:balance; margin:0;}
+  p{margin:0;}
+  button,input,select,textarea{font-family:inherit;}
+  img.logo{ filter:invert(1); }
+
+  .eyebrow{
+    font-size:.72rem; font-weight:600; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .rule{ height:2px; width:64px; background:var(--ink); border:0; margin:18px 0; }
+
+  /* ---------- Gate ---------- */
+  .gate{
+    min-height:100svh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  }
+  .gate-text{
+    display:flex; flex-direction:column; justify-content:space-between; gap:40px;
+    padding:48px clamp(24px,6vw,80px);
+    background:var(--paper-deep);
+  }
+  .gate-text{ align-items:center; text-align:center; }
+  .gate-logo{ height:34px; width:auto; align-self:center; }
+  .gate-mid{ animation:rise .5s ease both; display:flex; flex-direction:column; align-items:center; width:100%; }
+  .gate-mid .rule{ margin-inline:auto; }
+  .gate-title{
+    font-size:clamp(2.3rem,5.4vw,4rem); font-weight:600;
+    letter-spacing:.01em; line-height:1.02; margin-top:14px;
+  }
+  .gate-date{
+    font-size:clamp(1.5rem,3.2vw,2.3rem); font-weight:300; letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .gate-sub{ max-width:42ch; color:var(--muted); font-size:.98rem; line-height:1.55; margin-top:22px; }
+  .lang-row{ display:flex; flex-direction:column; gap:12px; width:100%; max-width:420px; margin-top:28px; }
+  .lang-card{
+    appearance:none; border:1px solid var(--line); background:color-mix(in srgb, var(--surface) 70%, transparent); color:var(--ink);
+    border-radius:18px; padding:18px 22px; width:100%; cursor:pointer; text-align:left;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    transition:border-color .18s ease, transform .18s ease, background .18s ease;
+  }
+  .lang-card:hover{ border-color:var(--accent); background:var(--surface); transform:translateY(-1px); }
+  .lang-card:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .lc-text{ display:flex; flex-direction:column; gap:4px; }
+  .lc-name{ font-size:1.04rem; font-weight:700; }
+  .lc-sub{ font-size:.82rem; color:var(--muted); }
+  .lc-arrow{ color:var(--muted); flex-shrink:0; }
+  .foot{ font-size:.74rem; color:var(--muted); letter-spacing:.04em; }
+
+  .gate-visual{ position:relative; overflow:hidden; background:#7f93ae; }
+  /* on ne montre que la partie droite du visuel (la voiture), sans le texte imprimé de l'invitation */
+  .gate-visual img{
+    position:absolute; right:0; top:50%; translate:0 -50%;
+    width:max(162%, 142svh); height:auto; max-width:none;
+    animation:fade 1.2s ease both;
+  }
+  .gate-visual::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, var(--paper-deep) 0%, transparent 22%);
+  }
+  @media (max-width:860px){
+    .gate{ grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+    .gate-visual{ order:-1; height:38svh; min-height:240px; }
+    .gate-visual::after{ background:linear-gradient(0deg, var(--paper-deep) 0%, transparent 40%); }
+    .gate-text{ padding:28px 22px 36px; gap:28px; }
+    .gate-logo{ height:26px; }
+  }
+
+  @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  @keyframes fade{ from{opacity:0;} to{opacity:1;} }
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important;} }
+
+  /* ---------- App ---------- */
+  .app{ display:none; min-height:100svh; flex-direction:column; }
+  .app.active{ display:flex; }
+  .topbar{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:10;
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .tb-logo{ height:24px; width:auto; display:block; }
+  @media (max-width:480px){ .tb-logo{ height:17px; } }
+  .lang-pill{ display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; flex-shrink:0; }
+  .lang-pill button{
+    border:0; background:transparent; color:var(--muted);
+    font-size:.68rem; font-weight:700; letter-spacing:.06em; padding:6px 11px; cursor:pointer;
+  }
+  .lang-pill button.on{ background:var(--ink); color:var(--paper); }
+
+  .banner{
+    height:clamp(160px,26vw,260px); background:#7f93ae url("hero.webp") 100% 48% / max(162%, 900px) auto no-repeat;
+    position:relative;
+  }
+  .banner::after{ content:""; position:absolute; inset:0; background:linear-gradient(0deg, var(--paper) 0%, transparent 60%); }
+
+  main.step-viewport{ flex:1; display:flex; justify-content:center; padding:0 20px 48px; margin-top:-56px; position:relative; }
+  .step-col{ width:100%; max-width:640px; animation:rise .38s ease both; }
+
+  .step-head{ margin-bottom:28px; }
+  .step-head h2{ font-size:clamp(1.9rem,4.6vw,2.6rem); font-weight:600; letter-spacing:.01em; margin-top:10px; }
+  .step-head p{ color:var(--muted); font-size:1rem; margin-top:4px; line-height:1.6; max-width:56ch; }
+
+  .section-label{ font-size:.72rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:8px 0 14px; }
+
+  .info-card{
+    border:1px solid var(--line); background:var(--surface); border-radius:18px;
+    padding:22px 24px; display:grid; grid-template-columns:repeat(3,1fr); gap:18px 20px;
+  }
+  @media (max-width:520px){ .info-card{ grid-template-columns:1fr 1fr; padding:18px; } }
+  .info-item{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .info-k{ font-size:.66rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .info-v{ font-size:.98rem; font-weight:600; line-height:1.35; }
+  .info-wide{ grid-column:1 / -1; border-top:1px solid var(--line); padding-top:16px; }
+  .info-v a{ color:inherit; text-decoration-color:var(--line); text-underline-offset:3px; }
+  .info-v a:hover{ text-decoration-color:var(--accent); }
+
+  .notice{
+    display:flex; gap:12px; align-items:flex-start; margin-top:14px;
+    border-radius:14px; padding:14px 16px; font-size:.86rem; line-height:1.5;
+    background:color-mix(in srgb, var(--accent) 9%, transparent); color:var(--ink);
+  }
+  .notice svg{ flex-shrink:0; color:var(--accent); margin-top:1px; }
+  .notice b{ font-weight:700; }
+
+  .choice-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+  @media (max-width:520px){ .choice-row{ grid-template-columns:1fr; } }
+  .choice{
+    appearance:none; border:1px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:18px; padding:18px; cursor:pointer; text-align:left;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .choice:hover{ border-color:color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .choice:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .choice[aria-pressed="true"]{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+  .ch-text{ display:flex; flex-direction:column; gap:3px; }
+  .ch-name{ font-size:.98rem; font-weight:700; }
+  .ch-sub{ font-size:.8rem; color:var(--muted); }
+  .ch-check{
+    width:22px; height:22px; border-radius:50%; border:1.3px solid var(--line); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; transition:background .12s ease, border-color .12s ease;
+  }
+  .ch-check svg{ width:12px; height:12px; opacity:0; }
+  .choice[aria-pressed="true"] .ch-check{ background:var(--accent); border-color:var(--accent); }
+  .choice[aria-pressed="true"] .ch-check svg{ opacity:1; }
+  .tick{ stroke:var(--accent-ink); }
+
+  .reveal{ animation:rise .25s ease both; }
+
+  .field{ display:flex; flex-direction:column; gap:7px; margin-bottom:18px; position:relative; }
+  .field label, .field .flabel{ font-size:.76rem; font-weight:600; letter-spacing:.03em; color:var(--muted); }
+  .req{ color:var(--accent); }
+  .field input, .field textarea, .ms-trigger{
+    border:1px solid transparent; background:var(--field-bg); color:var(--ink);
+    border-radius:12px; padding:13px 14px; font-size:1rem; outline:none; width:100%;
+    transition:border-color .15s ease, box-shadow .15s ease;
+    appearance:none; -webkit-appearance:none;
+  }
+  .field input::placeholder, .field textarea::placeholder{ color:color-mix(in srgb, var(--muted) 70%, transparent); }
+  .field textarea{ resize:vertical; min-height:84px; line-height:1.45; }
+  .field input:focus, .field textarea:focus, .ms-trigger:focus-visible, .ms.open .ms-trigger{
+    border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .field-row{ grid-template-columns:1fr; } }
+
+  .ms{ position:relative; }
+  .ms-trigger{ cursor:pointer; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .ms-value{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ms-value.placeholder{ color:var(--muted); }
+  .ms-caret{ width:18px; height:18px; flex-shrink:0; color:var(--muted); transition:transform .18s ease; }
+  .ms.open .ms-caret{ transform:rotate(180deg); }
+  .ms-panel{
+    display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:20;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.6); padding:6px; max-height:340px; overflow:auto;
+  }
+  .ms.open .ms-panel{ display:block; animation:rise .18s ease both; }
+  .ms-opt{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:10px; cursor:pointer;
+    font-size:.95rem; font-weight:500; user-select:none;
+  }
+  .ms-opt:hover{ background:var(--field-bg); }
+  .ms-opt input{ position:absolute; opacity:0; pointer-events:none; }
+  .ms-box{
+    width:18px; height:18px; border-radius:5px; border:1.3px solid var(--line); background:var(--field-bg);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .ms-box svg{ width:11px; height:11px; opacity:0; }
+  .ms-opt input:checked + .ms-box{ background:var(--accent); border-color:var(--accent); }
+  .ms-opt input:checked + .ms-box svg{ opacity:1; }
+  .ms-opt input:focus-visible + .ms-box{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .summary-chips{ display:flex; flex-wrap:wrap; gap:8px; margin:-6px 0 18px; }
+  .summary-chips:empty{ display:none; }
+  .chip{
+    border:1px solid var(--line); background:var(--surface); border-radius:999px;
+    padding:7px 13px; font-size:.78rem; font-weight:600; color:var(--ink);
+    display:flex; align-items:center; gap:6px;
+  }
+  .chip::before{ content:""; width:6px;height:6px;border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  .divider{ height:1px; background:var(--line); margin:30px 0 26px; }
+
+  .step-actions{ display:flex; align-items:center; justify-content:flex-end; gap:14px; margin-top:30px; }
+  .btn{
+    appearance:none; border:0; cursor:pointer; border-radius:999px; padding:14px 28px;
+    font-size:.92rem; font-weight:700; letter-spacing:.02em;
+    transition:opacity .15s ease, transform .15s ease, background .15s ease;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn-primary{ background:var(--ink); color:var(--accent-ink); }
+  .btn-primary:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn-primary:not(:disabled):hover{ background:var(--accent); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .hint{ font-size:.8rem; }
+
+  /* ---------- Merci ---------- */
+  .bookend{
+    min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:48px 20px; gap:26px; background:var(--paper-deep);
+  }
+  .bookend .crest{ height:34px; width:auto; }
+  .bookend .gate-title{ margin-top:0; }
+  .bookend .gate-sub{ margin:14px auto 0; text-wrap:balance; }
+  .recap{
+    border:1px solid var(--line); background:var(--surface); border-radius:18px;
+    padding:22px 24px; text-align:left; max-width:420px; width:100%;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .recap-row{ display:flex; justify-content:space-between; gap:16px; font-size:.86rem; }
+  .recap-row .rk{ color:var(--muted); }
+  .recap-row .rv{ font-weight:600; text-align:right; }
+
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============ GATE ============ -->
+<section class="gate" id="gate">
+  <div class="gate-text">
+    <img class="gate-logo logo" src="fm-logo.png" alt="Official Ferrari Dealer — Francorchamps Motors Brussels">
+    <div class="gate-mid">
+      <div class="eyebrow">Invitation · Uitnodiging</div>
+      <h1 class="gate-title">Nuova Generazione</h1>
+      <hr class="rule">
+      <div class="gate-date">07 janvier · januari</div>
+      <p class="gate-sub">Choisissez votre langue pour vous inscrire.<br>Kies uw taal om u in te schrijven.</p>
+      <div class="lang-row">
+        <button class="lang-card" id="pick-fr" type="button">
+          <span class="lc-text"><span class="lc-name">Français</span><span class="lc-sub">Continuer en français</span></span>
+          <svg class="lc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="lang-card" id="pick-nl" type="button">
+          <span class="lc-text"><span class="lc-name">Nederlands</span><span class="lc-sub">Doorgaan in het Nederlands</span></span>
+          <svg class="lc-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="foot">Chaussée de Namur 250, 1300 Wavre · Concessionnaire Officiel Ferrari · Officiële Ferrari Dealer</div>
+  </div>
+  <div class="gate-visual" aria-hidden="true"><img src="hero.webp" alt=""></div>
+</section>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app">
+  <header class="topbar">
+    <img class="tb-logo logo" src="fm-logo.png" alt="Francorchamps Motors Brussels">
+    <div class="lang-pill">
+      <button type="button" id="tb-fr">FR</button>
+      <button type="button" id="tb-nl">NL</button>
+    </div>
+  </header>
+  <div class="banner" aria-hidden="true"></div>
+
+  <main class="step-viewport">
+    <div class="step-col">
+      <div class="step-head">
+        <div class="eyebrow" data-i18n="eyebrow"></div>
+        <h2>Nuova Generazione</h2>
+        <hr class="rule">
+        <p data-i18n="sub"></p>
+      </div>
+
+      <div class="info-card">
+        <div class="info-item"><span class="info-k" data-i18n="kDate"></span><span class="info-v" data-i18n="vDate"></span></div>
+        <div class="info-item"><span class="info-k" data-i18n="kTime"></span><span class="info-v" data-i18n="vTime"></span></div>
+        <div class="info-item"><span class="info-k">Dress code</span><span class="info-v" data-i18n="vDress"></span></div>
+        <div class="info-item info-wide">
+          <span class="info-k" data-i18n="kPlace"></span>
+          <span class="info-v"><a href="https://maps.google.com/?q=Chauss%C3%A9e+de+Namur+250,+1300+Wavre" target="_blank" rel="noopener">Chaussée de Namur 250, 1300 Wavre</a></span>
+        </div>
+      </div>
+      <div class="notice">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span><b data-i18n="noticeB"></b> <span data-i18n="notice"></span></span>
+      </div>
+
+      <div class="divider"></div>
+
+      <form id="regForm" novalidate>
+        <div class="section-label" data-i18n="secPresence"></div>
+        <div class="choice-row" id="presenceRow">
+          <button type="button" class="choice" data-presence="yes" aria-pressed="false">
+            <span class="ch-text"><span class="ch-name" data-i18n="yesName"></span><span class="ch-sub" data-i18n="yesSub"></span></span>
+            <span class="ch-check"><svg viewBox="0 0 24 24" fill="none"><path class="tick" d="M5 12l5 5L19 7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <button type="button" class="choice" data-presence="no" aria-pressed="false">
+            <span class="ch-text"><span class="ch-name" data-i18n="noName"></span><span class="ch-sub" data-i18n="noSub"></span></span>
+            <span class="ch-check"><svg viewBox="0 0 24 24" fill="none"><path class="tick" d="M5 12l5 5L19 7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+        </div>
+
+        <div class="section-label" style="margin-top:26px;" data-i18n="secContact"></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="firstName"><span data-i18n="firstNameLabel"></span> <span class="req">*</span></label>
+            <input type="text" id="firstName" autocomplete="given-name" required>
+          </div>
+          <div class="field">
+            <label for="lastName"><span data-i18n="lastNameLabel"></span> <span class="req">*</span></label>
+            <input type="text" id="lastName" autocomplete="family-name" required>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="email"><span data-i18n="emailLabel"></span> <span class="req">*</span></label>
+            <input type="email" id="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="phone"><span data-i18n="phoneLabel"></span> <span class="req">*</span></label>
+            <input type="tel" id="phone" autocomplete="tel" required placeholder="+32 4xx xx xx xx">
+          </div>
+        </div>
+
+        <div id="attendBlock" hidden>
+          <div class="divider"></div>
+          <div class="section-label" data-i18n="secGuest"></div>
+          <div class="choice-row" id="guestRow">
+            <button type="button" class="choice" data-guest="no" aria-pressed="false">
+              <span class="ch-text"><span class="ch-name" data-i18n="soloName"></span><span class="ch-sub" data-i18n="soloSub"></span></span>
+              <span class="ch-check"><svg viewBox="0 0 24 24" fill="none"><path class="tick" d="M5 12l5 5L19 7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <button type="button" class="choice" data-guest="yes" aria-pressed="false">
+              <span class="ch-text"><span class="ch-name" data-i18n="duoName"></span><span class="ch-sub" data-i18n="duoSub"></span></span>
+              <span class="ch-check"><svg viewBox="0 0 24 24" fill="none"><path class="tick" d="M5 12l5 5L19 7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </div>
+          <div class="field reveal" id="guestField" hidden>
+            <label for="guestName"><span data-i18n="guestNameLabel"></span> <span class="req">*</span></label>
+            <input type="text" id="guestName" autocomplete="off" data-i18n-ph="guestNamePh">
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label" data-i18n="secFood"></div>
+          <div class="field">
+            <span class="flabel" id="msLabel" data-i18n="restrLabel"></span>
+            <div class="ms" id="ms">
+              <button type="button" class="ms-trigger" id="msTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="msLabel">
+                <span class="ms-value placeholder" id="msValue"></span>
+                <svg class="ms-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8l4 4 4-4"/></svg>
+              </button>
+              <div class="ms-panel" id="msPanel" role="listbox" aria-multiselectable="true"></div>
+            </div>
+          </div>
+          <div class="summary-chips" id="chips"></div>
+          <div class="field">
+            <label for="allergies" data-i18n="allergiesLabel"></label>
+            <textarea id="allergies" data-i18n-ph="allergiesPh"></textarea>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn-primary" id="submitBtn" type="submit" disabled data-i18n="btnSubmit"></button>
+        </div>
+        <p class="hint" id="submitError" style="color:#ffb4ab; text-align:right; margin-top:12px;" hidden></p>
+      </form>
+    </div>
+  </main>
+</div>
+
+<!-- ============ MERCI ============ -->
+<section class="bookend" id="thanks" hidden>
+  <img class="crest logo" src="fm-logo.png" alt="Official Ferrari Dealer — Francorchamps Motors Brussels">
+  <div>
+    <div class="eyebrow">Nuova Generazione · 07.01.2027</div>
+    <h1 class="gate-title" style="margin-top:14px;" data-i18n="thanksTitle"></h1>
+    <p class="gate-sub" id="thanksBody"></p>
+  </div>
+  <div class="recap" id="thanksRecap"></div>
+  <button class="btn btn-primary" id="restart" type="button" data-i18n="btnRestart"></button>
+  <div class="foot">Concessionnaire Officiel Ferrari · Officiële Ferrari Dealer — Belgique / België</div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  // value = option exacte de la colonne "Restrictions" dans Notion ; libellés affichés par langue.
+  var RESTRICTIONS = [
+    { value:"Végétarien",          fr:"Végétarien",            nl:"Vegetarisch" },
+    { value:"Vegan",               fr:"Vegan",                 nl:"Veganistisch" },
+    { value:"Sans gluten",         fr:"Sans gluten",           nl:"Glutenvrij" },
+    { value:"Sans lactose",        fr:"Sans lactose",          nl:"Lactosevrij" },
+    { value:"Fruits à coque",      fr:"Fruits à coque",        nl:"Noten" },
+    { value:"Poisson / crustacés", fr:"Poisson / crustacés",   nl:"Vis / schaaldieren" },
+    { value:"Halal",               fr:"Halal",                 nl:"Halal" },
+    { value:"Autre",               fr:"Autre (à préciser)",    nl:"Andere (te verduidelijken)" }
+  ];
+
+  var T = {
+    fr: {
+      eyebrow: "Invitation · Inscription",
+      sub: "Pour débuter l'année sous le signe de la passion, venez découvrir la nouvelle génération Ferrari lors d'une soirée alliant élégance et convivialité. Notre équipe se réjouit de partager ce moment avec vous.",
+      kDate: "Date",
+      vDate: "Jeudi 7 janvier 2027",
+      kTime: "Horaire",
+      vTime: "Accueil dès 19h00 · jusqu'à 22h00",
+      vDress: "Smart élégant",
+      kPlace: "Lieu",
+      noticeB: "Inscrivez-vous avant le 3 janvier.",
+      notice: "Un e-mail de confirmation vous sera envoyé avant la soirée.",
+      secPresence: "Votre présence",
+      yesName: "Je serai présent(e)",
+      yesSub: "Avec plaisir",
+      noName: "Je ne pourrai pas venir",
+      noSub: "Merci de nous prévenir",
+      secContact: "Vos coordonnées",
+      firstNameLabel: "Prénom",
+      lastNameLabel: "Nom",
+      emailLabel: "E-mail",
+      phoneLabel: "Téléphone",
+      secGuest: "Accompagnant",
+      soloName: "Je viens seul(e)",
+      soloSub: "1 personne",
+      duoName: "Je viens accompagné(e)",
+      duoSub: "2 personnes",
+      guestNameLabel: "Prénom et nom de l'accompagnant",
+      guestNamePh: "Ex. : Marie Dupont",
+      secFood: "Allergies & restrictions alimentaires",
+      restrLabel: "Restrictions (vous et votre accompagnant)",
+      restrPlaceholder: "Aucune",
+      restrCount: "{n} restrictions sélectionnées",
+      allergiesLabel: "Allergies ou précisions (facultatif)",
+      allergiesPh: "Ex. : allergie aux arachides pour l'accompagnant…",
+      btnSubmit: "Confirmer mon inscription",
+      btnSubmitNo: "Envoyer ma réponse",
+      btnSending: "Envoi en cours…",
+      errorMsg: "L'envoi a échoué. Merci de réessayer.",
+      btnRestart: "Nouvelle inscription",
+      thanksTitle: "Merci.",
+      thanksYes: "Votre inscription est bien enregistrée. Vous recevrez un e-mail de confirmation avant le 7 janvier. Au plaisir de vous accueillir à Wavre.",
+      thanksNo: "Merci de nous avoir prévenus. Nous espérons vous voir lors d'un prochain événement du Mois Salon.",
+      recapName: "Invité",
+      recapPresence: "Présence",
+      recapYes: "Présent(e)",
+      recapNo: "Absent(e)",
+      recapGuest: "Accompagnant",
+      recapPeople: "Personnes",
+      recapRestr: "Restrictions"
+    },
+    nl: {
+      eyebrow: "Uitnodiging · Inschrijving",
+      sub: "Om het jaar vol passie te beginnen, nodigen wij u uit om de nieuwe generatie Ferrari te ontdekken tijdens een avond die elegantie en gezelligheid verenigt. Ons team kijkt ernaar uit om dit moment met u te delen.",
+      kDate: "Datum",
+      vDate: "Donderdag 7 januari 2027",
+      kTime: "Uur",
+      vTime: "Onthaal vanaf 19u00 · tot 22u00",
+      vDress: "Smart elegant",
+      kPlace: "Locatie",
+      noticeB: "Schrijf u in vóór 3 januari.",
+      notice: "U ontvangt vóór de avond een bevestigingsmail.",
+      secPresence: "Uw aanwezigheid",
+      yesName: "Ik ben aanwezig",
+      yesSub: "Met plezier",
+      noName: "Ik kan niet komen",
+      noSub: "Bedankt om ons te verwittigen",
+      secContact: "Uw gegevens",
+      firstNameLabel: "Voornaam",
+      lastNameLabel: "Naam",
+      emailLabel: "E-mail",
+      phoneLabel: "Telefoon",
+      secGuest: "Begeleider",
+      soloName: "Ik kom alleen",
+      soloSub: "1 persoon",
+      duoName: "Ik kom met begeleider",
+      duoSub: "2 personen",
+      guestNameLabel: "Voornaam en naam van de begeleider",
+      guestNamePh: "Bv.: Marie Peeters",
+      secFood: "Allergieën & voedingsbeperkingen",
+      restrLabel: "Beperkingen (u en uw begeleider)",
+      restrPlaceholder: "Geen",
+      restrCount: "{n} beperkingen geselecteerd",
+      allergiesLabel: "Allergieën of verduidelijking (optioneel)",
+      allergiesPh: "Bv.: pinda-allergie voor de begeleider…",
+      btnSubmit: "Inschrijving bevestigen",
+      btnSubmitNo: "Antwoord versturen",
+      btnSending: "Bezig met verzenden…",
+      errorMsg: "Verzenden mislukt. Probeer het opnieuw.",
+      btnRestart: "Nieuwe inschrijving",
+      thanksTitle: "Bedankt.",
+      thanksYes: "Uw inschrijving is goed geregistreerd. U ontvangt vóór 7 januari een bevestigingsmail. Wij verwelkomen u graag in Waver.",
+      thanksNo: "Bedankt om ons te verwittigen. We hopen u te zien op een volgend evenement van de Salonmaand.",
+      recapName: "Gast",
+      recapPresence: "Aanwezigheid",
+      recapYes: "Aanwezig",
+      recapNo: "Afwezig",
+      recapGuest: "Begeleider",
+      recapPeople: "Personen",
+      recapRestr: "Beperkingen"
+    }
+  };
+
+  var state = { lang:"fr", presence:null, guest:null, restrictions:[] };
+  var lastData = null;
+  var sending = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var gate = $("gate"), app = $("app"), thanks = $("thanks");
+  var ms = $("ms"), msTrigger = $("msTrigger"), msPanel = $("msPanel"), msValue = $("msValue"), chips = $("chips");
+  var firstName = $("firstName"), lastName = $("lastName"), email = $("email"), phone = $("phone");
+  var guestName = $("guestName"), allergies = $("allergies");
+  var attendBlock = $("attendBlock"), guestField = $("guestField");
+  var submitBtn = $("submitBtn"), errorBox = $("submitError");
+
+  function t(key){ var d = T[state.lang] || T.fr; return d[key] !== undefined ? d[key] : key; }
+  function restrLabel(v){
+    for (var i = 0; i < RESTRICTIONS.length; i++) if (RESTRICTIONS[i].value === v) return RESTRICTIONS[i][state.lang];
+    return v;
+  }
+
+  function submitLabel(){ return state.presence === "no" ? t("btnSubmitNo") : t("btnSubmit"); }
+
+  function applyLang(){
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    msPanel.querySelectorAll(".ms-opt").forEach(function(lab){
+      lab.querySelector(".ms-txt").textContent = restrLabel(lab.querySelector("input").value);
+    });
+    $("tb-fr").classList.toggle("on", state.lang === "fr");
+    $("tb-nl").classList.toggle("on", state.lang === "nl");
+    submitBtn.textContent = sending ? t("btnSending") : submitLabel();
+    renderSelection();
+    if (lastData && !thanks.hidden) renderThanks(lastData);
+  }
+
+  function startApp(lang){
+    state.lang = lang;
+    applyLang();
+    gate.style.display = "none";
+    app.classList.add("active");
+    window.scrollTo(0,0);
+  }
+  $("pick-fr").addEventListener("click", function(){ startApp("fr"); });
+  $("pick-nl").addEventListener("click", function(){ startApp("nl"); });
+  $("tb-fr").addEventListener("click", function(){ state.lang = "fr"; applyLang(); });
+  $("tb-nl").addEventListener("click", function(){ state.lang = "nl"; applyLang(); });
+
+  /* ---- Cartes de choix ---- */
+  function bindChoices(row, attr, onPick){
+    row.querySelectorAll(".choice").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        row.querySelectorAll(".choice").forEach(function(b){ b.setAttribute("aria-pressed", String(b === btn)); });
+        onPick(btn.getAttribute(attr));
+      });
+    });
+  }
+  bindChoices($("presenceRow"), "data-presence", function(v){
+    state.presence = v;
+    attendBlock.hidden = v !== "yes";
+    submitBtn.textContent = submitLabel();
+    validate();
+  });
+  bindChoices($("guestRow"), "data-guest", function(v){
+    state.guest = v;
+    guestField.hidden = v !== "yes";
+    if (v === "yes") guestName.focus();
+    validate();
+  });
+
+  /* ---- Multi-select restrictions ---- */
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none"><path class="tick" d="M5 12l5 5L19 7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  RESTRICTIONS.forEach(function(r){
+    var lab = document.createElement("label");
+    lab.className = "ms-opt";
+    lab.setAttribute("role","option");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.value = r.value;
+    var box = document.createElement("span");
+    box.className = "ms-box"; box.innerHTML = CHECK;
+    var txt = document.createElement("span");
+    txt.className = "ms-txt"; txt.textContent = r.fr;
+    lab.appendChild(cb); lab.appendChild(box); lab.appendChild(txt);
+    cb.addEventListener("change", function(){
+      lab.setAttribute("aria-selected", String(cb.checked));
+      state.restrictions = Array.prototype.map.call(msPanel.querySelectorAll("input:checked"), function(i){ return i.value; });
+      renderSelection();
+    });
+    msPanel.appendChild(lab);
+  });
+
+  function setOpen(open){
+    ms.classList.toggle("open", open);
+    msTrigger.setAttribute("aria-expanded", String(open));
+  }
+  msTrigger.addEventListener("click", function(){ setOpen(!ms.classList.contains("open")); });
+  document.addEventListener("click", function(e){ if (!ms.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && ms.classList.contains("open")){ setOpen(false); msTrigger.focus(); } });
+
+  function renderSelection(){
+    var n = state.restrictions.length;
+    var labels = state.restrictions.map(restrLabel);
+    msValue.classList.toggle("placeholder", n === 0);
+    msValue.textContent = n === 0 ? t("restrPlaceholder") : (n <= 2 ? labels.join(", ") : t("restrCount").replace("{n}", n));
+    chips.innerHTML = "";
+    labels.forEach(function(v){
+      var c = document.createElement("div"); c.className = "chip"; c.textContent = v; chips.appendChild(c);
+    });
+  }
+
+  /* ---- Validation ---- */
+  function validate(){
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    var ok = state.presence && firstName.value.trim() && lastName.value.trim() && emailOk && phone.value.trim().length >= 6;
+    if (ok && state.presence === "yes"){
+      ok = state.guest === "no" || (state.guest === "yes" && guestName.value.trim().length > 1);
+    }
+    submitBtn.disabled = !ok || sending;
+  }
+  [firstName, lastName, email, phone, guestName].forEach(function(el){ el.addEventListener("input", validate); });
+
+  /* ---- Envoi : Notion (fonction Vercel /api/inscription), Formspree en secours ---- */
+  var NOTION_ENDPOINT = "/api/inscription";
+  var FORM_ENDPOINT = "https://formspree.io/f/mgavrezp";
+
+  $("regForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (submitBtn.disabled) return;
+
+    var attending = state.presence === "yes";
+    var withGuest = attending && state.guest === "yes";
+    var data = {
+      firstName: firstName.value.trim(),
+      lastName: lastName.value.trim(),
+      email: email.value.trim(),
+      phone: phone.value.trim(),
+      attending: attending,
+      withGuest: withGuest,
+      guestName: withGuest ? guestName.value.trim() : "",
+      restrictions: attending ? state.restrictions.slice() : [],
+      allergies: attending ? allergies.value.trim() : "",
+      lang: state.lang
+    };
+
+    var fd = new FormData();
+    fd.append("Prénom / Voornaam", data.firstName);
+    fd.append("Nom / Naam", data.lastName);
+    fd.append("Email", data.email);
+    fd.append("Téléphone / Telefoon", data.phone);
+    fd.append("Présence", attending ? "Présent" : "Absent");
+    fd.append("Accompagnant", withGuest ? data.guestName : "—");
+    fd.append("Personnes", String(attending ? (withGuest ? 2 : 1) : 0));
+    fd.append("Restrictions", data.restrictions.join(", ") || "—");
+    fd.append("Allergies / précisions", data.allergies || "—");
+    fd.append("Langue / Taal", data.lang);
+    fd.append("_subject", "Inscription Soirée du 7 janvier (Nuova Generazione) — " + data.firstName + " " + data.lastName);
+
+    sending = true;
+    submitBtn.disabled = true;
+    errorBox.hidden = true;
+    submitBtn.textContent = t("btnSending");
+
+    fetch(NOTION_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function(res){
+      if (!res.ok) throw new Error("notion-failed");
+    }).catch(function(){
+      return fetch(FORM_ENDPOINT, { method:"POST", headers:{ "Accept":"application/json" }, body: fd })
+        .then(function(res){ if (!res.ok) throw new Error("submit-failed"); });
+    }).then(function(){
+      sending = false;
+      showThanks(data);
+    }).catch(function(){
+      sending = false;
+      submitBtn.textContent = submitLabel();
+      validate();
+      errorBox.textContent = t("errorMsg");
+      errorBox.hidden = false;
+    });
+  });
+
+  function row(k, v){
+    var r = document.createElement("div"); r.className = "recap-row";
+    var a = document.createElement("span"); a.className = "rk"; a.textContent = k;
+    var b = document.createElement("span"); b.className = "rv"; b.textContent = v;
+    r.appendChild(a); r.appendChild(b); return r;
+  }
+
+  function renderThanks(data){
+    $("thanksBody").textContent = data.attending ? t("thanksYes") : t("thanksNo");
+    var recap = $("thanksRecap");
+    recap.innerHTML = "";
+    recap.appendChild(row(t("recapName"), data.firstName + " " + data.lastName));
+    recap.appendChild(row(t("recapPresence"), data.attending ? t("recapYes") : t("recapNo")));
+    if (data.attending){
+      if (data.withGuest) recap.appendChild(row(t("recapGuest"), data.guestName));
+      recap.appendChild(row(t("recapPeople"), data.withGuest ? "2" : "1"));
+      if (data.restrictions.length) recap.appendChild(row(t("recapRestr"), data.restrictions.map(restrLabel).join(" · ")));
+    }
+  }
+
+  function showThanks(data){
+    lastData = data;
+    app.classList.remove("active");
+    thanks.hidden = false;
+    applyLang();
+    window.scrollTo(0,0);
+  }
+
+  $("restart").addEventListener("click", function(){
+    msPanel.querySelectorAll("input").forEach(function(i){ i.checked = false; i.parentNode.setAttribute("aria-selected","false"); });
+    document.querySelectorAll(".choice").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    state.presence = null; state.guest = null; state.restrictions = [];
+    lastData = null;
+    attendBlock.hidden = true; guestField.hidden = true;
+    [firstName, lastName, email, phone, guestName, allergies].forEach(function(el){ el.value = ""; });
+    submitBtn.textContent = submitLabel();
+    submitBtn.disabled = true;
+    errorBox.hidden = true;
+    thanks.hidden = true;
+    gate.style.display = "";
+    renderSelection();
+    window.scrollTo(0,0);
+  });
+
+  renderSelection();
+})();
+</script>
+</body>
+</html>
