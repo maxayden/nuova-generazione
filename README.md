@@ -1,7 +1,7 @@
 # Nuova Generazione · Soirée du 7 janvier — Francorchamps Motors Brussels
 
 Site d'inscription (FR / NL) pour la soirée d'ouverture du Mois Salon :
-jeudi 7 janvier 2027, 19h–22h, Chaussée de Namur 250, 1300 Wavre. Inscriptions avant le 3 janvier.
+jeudi 7 janvier 2027, 17h30–20h30, Chaussée de Namur 250, 1300 Wavre. Inscriptions avant le 3 janvier.
 Même parcours que le site End of the Year (Red & Jazz), aux couleurs de l'invitation (bleu nuit / bleu ardoise).
 
 ## Fichiers
